@@ -1,0 +1,933 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSJMU Campus Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8;
+        }
+        .csjmu-blue { background-color: #003366; }
+        .csjmu-blue-text { color: #003366; }
+        .sidebar-link {
+            transition: all 0.2s ease-in-out;
+        }
+        .sidebar-link:hover, .sidebar-link.active {
+            background-color: #004488;
+            color: white;
+            transform: translateX(5px);
+        }
+        .card {
+            background-color: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            transition: all 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -2px rgb(0 0 0 / 0.1);
+        }
+        .btn-primary {
+            background-color: #003366;
+            color: white;
+            padding: 0.6rem 1.2rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            transition: background-color 0.3s;
+        }
+        .btn-primary:hover {
+            background-color: #004488;
+        }
+        .modal-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 40;
+        }
+        .modal-content {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 50;
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+
+    <!-- Login Page -->
+    <div id="login-page" class="flex items-center justify-center min-h-screen bg-gray-200">
+        <div class="w-full max-w-md p-8 space-y-8 bg-white rounded-xl shadow-lg">
+            <div class="text-center">
+                <img src="https://csjmu.ac.in/wp-content/uploads/2021/12/cropped-csjm-university-logo-big-192x192.png" onerror="this.onerror=null;this.src='https://placehold.co/96x96/003366/FFFFFF?text=CSJMU';" alt="CSJMU Logo" class="w-24 h-24 mx-auto mb-4">
+                <h1 class="text-3xl font-bold text-gray-800">CSJMU Campus Portal</h1>
+                <p class="mt-2 text-gray-600">Welcome! Please select your role to login.</p>
+            </div>
+            <div class="space-y-4">
+                <button onclick="login('student')" class="w-full btn-primary flex items-center justify-center gap-2"><i class="fas fa-user-graduate"></i> Student Login</button>
+                <button onclick="login('faculty')" class="w-full btn-primary flex items-center justify-center gap-2"><i class="fas fa-chalkboard-teacher"></i> Faculty Login</button>
+                <button onclick="login('admin')" class="w-full btn-primary flex items-center justify-center gap-2"><i class="fas fa-user-shield"></i> Admin Login</button>
+            </div>
+            <p class="text-xs text-center text-gray-500 mt-6">© 2024 CSJMU, Kanpur. All rights reserved.</p>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="app" class="hidden">
+        <!-- Sidebar -->
+        <div id="sidebar" class="csjmu-blue text-gray-200 w-64 space-y-6 py-7 px-2 absolute inset-y-0 left-0 transform -translate-x-full md:relative md:translate-x-0 transition duration-200 ease-in-out">
+            <a href="#" class="text-white flex items-center space-x-3 px-4">
+                <img src="https://csjmu.ac.in/wp-content/uploads/2021/12/cropped-csjm-university-logo-big-192x192.png" onerror="this.onerror=null;this.src='https://placehold.co/48x48/003366/FFFFFF?text=CSJMU';" alt="CSJMU Logo" class="w-12 h-12">
+                <span class="text-xl font-bold">CSJMU Portal</span>
+            </a>
+
+            <nav id="nav-links">
+                <!-- Links will be populated by JS -->
+            </nav>
+        </div>
+
+        <div class="flex-1 flex flex-col">
+            <!-- Top Navbar -->
+            <header class="bg-white shadow-md p-4 flex justify-between items-center">
+                <button id="mobile-menu-button" class="md:hidden text-gray-600">
+                    <i class="fas fa-bars text-2xl"></i>
+                </button>
+                <div class="relative hidden md:block">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3">
+                        <i class="fas fa-search text-gray-400"></i>
+                    </span>
+                    <input class="form-input pl-10 rounded-full w-full" type="text" placeholder="Search...">
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="#" class="text-gray-600"><i class="fas fa-bell"></i></a>
+                    <div class="relative">
+                        <button id="profile-button" class="flex items-center space-x-2">
+                            <img id="profile-pic-nav" class="w-10 h-10 rounded-full" src="" alt="Profile">
+                            <span id="profile-name-nav" class="font-semibold"></span>
+                            <i class="fas fa-chevron-down text-sm"></i>
+                        </button>
+                        <div id="profile-dropdown" class="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-xl z-20 hidden">
+                            <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Profile</a>
+                            <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Settings</a>
+                            <a href="#" onclick="logout()" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Main Content -->
+            <main id="main-content" class="flex-1 p-4 md:p-8 overflow-y-auto">
+                <!-- Content will be populated by JS -->
+            </main>
+        </div>
+    </div>
+    
+    <!-- Modal Structure -->
+    <div id="modal" class="hidden">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content bg-white p-8 rounded-lg shadow-xl w-11/12 md:w-1/2 lg:w-1/3">
+            <div id="modal-body">
+                <!-- Modal content goes here -->
+            </div>
+        </div>
+    </div>
+
+
+<script>
+// --- REAL STUDENT DATA ---
+const ALL_STUDENTS = {
+    "CSE 1": [
+        { id: "25001390001", name: "AAYUSH CHAURASIYA" }, { id: "25001390002", name: "ABHIJEET SINGH" }, { id: "25001390003", name: "ABHINANDAN RAJ" }, { id: "25001390004", name: "ABHINAV KANAUJIA" }, { id: "25001390005", name: "ABHISHEK" }, { id: "25001390006", name: "ABHISHEK VERMA" }, { id: "25001390007", name: "ACHINTYA UPADHYAY" }, { id: "25001390008", name: "ADARSH KUMAR" }, { id: "25001390009", name: "ADARSH SINGH" }, { id: "25001390010", name: "ADITI SAHU" }, { id: "25001390011", name: "ADITYA KUMAR CHAURASIYA" }, { id: "25001390012", name: "ADITYA PATEL" }, { id: "25001390013", name: "ADITYA PRATAP SINGH" }, { id: "25001390014", name: "ADITYA RAJ" }, { id: "25001390015", name: "ADITYA SINGH" }, { id: "25001390016", name: "ADITYA SINGH" }, { id: "25001390017", name: "AGAM SAXENA" }, { id: "25001390018", name: "AKANKSHA" }, { id: "25001390019", name: "AKASH KUMAR" }, { id: "25001390020", name: "AKHILESH KUMAR" }, { id: "25001390021", name: "AKSHAT SRIVASTAVA" }, { id: "25001390022", name: "AMAN KUMAR" }, { id: "25001390023", name: "AMAN KUMAR" }, { id: "25001390024", name: "AMAN KUMAR" }, { id: "25001390025", name: "AMAN KUMAR GUPTA" }, { id: "25001390026", name: "AMAN SINGH" }, { id: "25001390027", name: "AMIT KUMAR" }, { id: "25001390028", name: "ANIKET KUMAR" }, { id: "25001390029", name: "ANIKET KUMAR" }, { id: "25001390030", name: "ANJALI" }, { id: "25001390031", name: "ANJALI SHARMA" }, { id: "25001390032", name: "ANKIT" }, { id: "25001390033", name: "ANKIT KUMAR" }, { id: "25001390034", name: "ANKIT KUMAR" }, { id: "25001390035", name: "ANSH VERMA" }, { id: "25001390036", name: "ANSHIKA SAHU" }, { id: "25001390037", name: "ANSHIKA SINGH" }, { id: "25001390038", name: "ANSHIKA SRIVASTAVA" }, { id: "25001390039", name: "ANSHU YADAV" }, { id: "25001390040", name: "ANSHUL RAJPUT" }, { id: "25001390041", name: "ANSHUMAN BAJPAI" }, { id: "25001390042", name: "ANURAN CHOWDHURY" }, { id: "25001390043", name: "ANUSHRI SHRAWAN" }, { id: "25001390044", name: "ARADHYA DWIVEDI" }, { id: "25001390045", name: "ARCHISHA KUMAR" }, { id: "25001390046", name: "ARIB TAIYAB" }
+    ],
+    "CSE 2": [
+        { id: "25001390067", name: "DOLI KUMARI" }, { id: "25001390068", name: "GARIMA RAJPUT" }, { id: "25001390069", name: "HAMIRA AZMI" }, { id: "25001390070", name: "HARSHIT" }, { id: "25001390071", name: "HARSHIT HIMKAR" }, { id: "25001390072", name: "HIMANSHU VERMA" }, { id: "25001390073", name: "ISHA KUMARI" }, { id: "25001390074", name: "JAGRITI RAI" }, { id: "25001390075", name: "JAHNVI" }, { id: "25001390076", name: "JAI SHIVAM SINGH" }, { id: "25001390077", name: "JANSHU VERMA" }, { id: "25001390078", name: "JANVI GUPTA" }, { id: "25001390079", name: "KANAK RAJPUT" }, { id: "25001390080", name: "KANISHK JAIN" }, { id: "25001390081", name: "KESHAV KUMAR" }, { id: "25001390082", name: "KHUSHI GUPTA" }, { id: "25001390083", name: "KHUSHI JAISWAL" }, { id: "25001390084", name: "KUMARI ANJALI" }, { id: "25001390085", name: "KUNDAN KUMAR" }, { id: "25001390086", name: "KUNWAR PRATAP SINGH" }, { id: "25001390087", name: "LAKSHAY PRATAP SINGH" }, { id: "25001390088", name: "LUCKY VERMA" }, { id: "25001390089", name: "MANASVI SINGH" }, { id: "25001390090", name: "MANISH KUMAR" }, { id: "25001390091", name: "MANSI" }, { id: "25001390092", name: "MANSI GUPTA" }, { id: "25001390093", name: "MAYANK KUMAR" }, { id: "25001390094", name: "MOHD AMAAN" }, { id: "25001390095", name: "MOHD DANISH" }, { id: "25001390096", name: "MOHD SHARIQUE" }, { id: "25001390097", name: "MOHIT KUMAR" }, { id: "25001390098", name: "MUDASSIR ALI" }, { id: "25001390099", name: "MUSKAN" }, { id: "25001390100", name: "NANDINI SRIVASTAVA" }, { id: "25001390101", name: "OM PRAKASH MAURYA" }, { id: "25001390102", name: "PANKAJ VERMA" }, { id: "25001390103", name: "PRADEEP SHARMA" }, { id: "25001390104", name: "PRADHUMN BHADAURIYA" }, { id: "25001390105", name: "PRAKHAR SINGH RATHORE" }, { id: "25001390106", name: "PRASHANT KUMAR" }, { id: "25001390107", name: "PRASHANT VERDHAN" }, { id: "25001390108", name: "PRATIBHA DUBEY" }, { id: "25001390109", name: "PRATIBHA SINGH" }, { id: "25001390110", name: "PRATISHTHA JAISWAL" }, { id: "25001390111", name: "PRATYAKSH KUSHWAHA" }, { id: "25001390112", name: "PRIYAM MISHRA" }
+    ],
+    "CSE 3": [
+        { id: "25001390133", name: "SANDHYA VERMA" }, { id: "25001390134", name: "SANKALP" }, { id: "25001390135", name: "SARTHAK SINGH" }, { id: "25001390136", name: "SATYAPAL" }, { id: "25001390137", name: "SAUMYA KATIYAR" }, { id: "25001390138", name: "SAURABH BAJPAI" }, { id: "25001390139", name: "SAURABH KANT" }, { id: "25001390140", name: "SAURABH KUMAR" }, { id: "25001390141", name: "SHAURYA KAMAL" }, { id: "25001390142", name: "SHEKHAR YADAV" }, { id: "25001390143", name: "SHIKHA VERMA" }, { id: "25001390144", name: "SHIVAM YADAV" }, { id: "25001390145", name: "SHIVANGI SHARMA" }, { id: "25001390146", name: "SHOBHIT SINGH" }, { id: "25001390147", name: "SHREYA TRIVEDI" }, { id: "25001390148", name: "SHREYA VERMA" }, { id: "25001390149", name: "SHREYA YADAV" }
+    ],
+    "CSE AI": [
+        { id: "25001390231", name: "ABHAY KUMAR" }, { id: "25001390232", name: "ABHISHEK SINGH" }, { id: "25001390233", name: "ABHISHEK VERMA" }, { id: "25001390234", name: "ADITYA DIXIT" }, { id: "25001390235", name: "ADITYA GUPTA" }, { id: "25001390236", name: "AGRIM KUMAR" }, { id: "25001390237", name: "AMAN KUMAR" }, { id: "25001390238", name: "AMAN KUMAR YADAV" }, { id: "25001390239", name: "ANKIT KUMAR" }, { id: "25001390240", name: "ANSH" }, { id: "25001390241", name: "ANSHIKA VERMA" }, { id: "25001390242", name: "ANUBHAV DWIVEDI" }, { id: "25001390243", name: "ANUJ KUMAR RANJAN" }, { id: "25001390244", name: "ANURAG SINGH" }, { id: "25001390245", name: "ARPIT SINGH KUSHWAHA" }, { id: "25001390246", name: "AYUSH TRIPATHI" }, { id: "25001390247", name: "GAURAV" }, { id: "25001390248", name: "HARSH KUMAR" }, { id: "25001390249", name: "KAMANA SRIVASTAVA" }, { id: "25001390250", name: "KASHISH SINGH" }, { id: "25001390251", name: "KAVYA BISHT" }, { id: "25001390252", name: "KISHAN SHUKLA" }, { id: "25001390253", name: "KRITARTH BAJPAI" }
+    ]
+};
+
+// --- MOCK DATA ---
+const MOCK_DATA = {
+    student: {
+        profile: {
+            name: "Priya Sharma",
+            role: "Student",
+            photo: "https://placehold.co/100x100/E2E8F0/4A5568?text=PS",
+            program: "B.Tech",
+            branch: "Computer Science",
+            semester: 4,
+            section: "A",
+            crn: "23001234",
+            rollNo: "2205210001",
+            lastLogin: "2024-08-07 10:30 AM"
+        },
+        attendance: {
+            overall: 82,
+            subjects: [
+                { name: "Data Structures", total: 40, present: 35, percentage: 87.5 },
+                { name: "Algorithms", total: 38, present: 30, percentage: 78.9 },
+                { name: "Operating Systems", total: 42, present: 36, percentage: 85.7 },
+                { name: "Database Systems", total: 35, present: 25, percentage: 71.4 },
+                { name: "Web Technology", total: 45, present: 40, percentage: 88.9 },
+            ],
+            dailyLog: [
+                { date: '2025-08-08', subject: 'Data Structures', status: 'Present' },
+                { date: '2025-08-08', subject: 'Algorithms', status: 'Present' },
+                { date: '2025-08-07', subject: 'Operating Systems', status: 'Absent' },
+                { date: '2025-08-07', subject: 'Database Systems', status: 'Present' },
+                { date: '2025-08-06', subject: 'Web Technology', status: 'Present' },
+                { date: '2025-08-06', subject: 'Data Structures', status: 'Present' },
+                { date: '2025-08-05', subject: 'Algorithms', status: 'Present' },
+                { date: '2025-08-05', subject: 'Operating Systems', status: 'Present' },
+                { date: '2025-08-04', subject: 'Database Systems', status: 'Absent' },
+                { date: '2025-08-04', subject: 'Web Technology', status: 'Present' },
+            ]
+        },
+        assignments: [
+            { id: 1, subject: "Data Structures", title: "Implement Linked List", deadline: "2024-08-15", status: "Submitted", marks: "18/20" },
+            { id: 2, subject: "Algorithms", title: "Analysis of Sorting Algorithms", deadline: "2024-08-20", status: "Pending" },
+            { id: 3, subject: "Database Systems", title: "SQL Query Practice", deadline: "2024-08-12", status: "Graded", marks: "A" },
+        ],
+        quizzes: [
+            { id: 1, subject: "Operating Systems", title: "Process Scheduling Quiz", score: "9/10" },
+            { id: 2, subject: "Web Technology", title: "HTML & CSS Basics", score: "19/20" }
+        ],
+        materials: [
+            { id: 1, subject: "Data Structures", title: "Lecture 1 - Intro to Stacks", type: "PDF", url: "#" },
+            { id: 2, subject: "Algorithms", title: "Asymptotic Notations", type: "PPT", url: "#" },
+            { id: 3, subject: "Operating Systems", title: "Video: Semaphores Explained", type: "Video", url: "#" },
+        ]
+    },
+    faculty: {
+        profile: {
+            name: "Dr. Anil Kumar",
+            role: "Faculty",
+            photo: "https://placehold.co/100x100/E2E8F0/4A5568?text=AK",
+            department: "Computer Science",
+            lastLogin: "2024-08-07 09:15 AM"
+        },
+        subjects: ["Data Structures", "Algorithms", "Web Technology"],
+        schedule: [
+            { time: "10:00 AM", subject: "Data Structures", class: "CSE 1" },
+            { time: "11:00 AM", subject: "Algorithms", class: "CSE 2" },
+        ]
+    },
+    admin: {
+        profile: {
+            name: "University Admin",
+            role: "Admin",
+            photo: "https://placehold.co/100x100/E2E8F0/4A5568?text=UA",
+            lastLogin: "2024-08-07 08:00 AM"
+        },
+        stats: {
+            students: 15230,
+            faculty: 850,
+            courses: 450
+        },
+        notices: [
+            { id: 1, title: "Mid-Semester Exam Schedule", date: "2024-08-05" },
+            { id: 2, title: "Annual Sports Meet 'SPARDHA 2024'", date: "2024-08-02" },
+        ]
+    }
+};
+
+const ROLES_CONFIG = {
+    student: {
+        nav: [
+            { name: "Dashboard", icon: "fa-tachometer-alt", page: "dashboard" },
+            { name: "Attendance", icon: "fa-chart-pie", page: "attendance" },
+            { name: "Assignments", icon: "fa-tasks", page: "assignments" },
+            { name: "Quizzes", icon: "fa-question-circle", page: "quizzes" },
+            { name: "Study Materials", icon: "fa-book-open", page: "materials" },
+            { name: "Academic History", icon: "fa-history", page: "history" },
+        ]
+    },
+    faculty: {
+        nav: [
+            { name: "Dashboard", icon: "fa-tachometer-alt", page: "dashboard" },
+            { name: "Mark Attendance", icon: "fa-user-check", page: "mark-attendance" },
+            { name: "Upload Materials", icon: "fa-upload", page: "upload-materials" },
+            { name: "Manage Assignments", icon: "fa-edit", page: "manage-assignments" },
+            { name: "Manage Quizzes", icon: "fa-spell-check", page: "manage-quizzes" },
+        ]
+    },
+    admin: {
+        nav: [
+            { name: "Dashboard", icon: "fa-tachometer-alt", page: "dashboard" },
+            { name: "Manage Users", icon: "fa-users-cog", page: "manage-users" },
+            { name: "Post Notices", icon: "fa-bullhorn", page: "post-notices" },
+            { name: "View Reports", icon: "fa-chart-line", page: "reports" },
+        ]
+    }
+};
+
+let currentUserRole = null;
+let attendanceChart = null;
+let facultyAttendanceChart = null;
+
+// --- PAGE RENDERING LOGIC ---
+
+function renderPage(page) {
+    const mainContent = document.getElementById('main-content');
+    const navLinks = document.querySelectorAll('.sidebar-link');
+    navLinks.forEach(link => {
+        link.classList.remove('active');
+        if (link.dataset.page === page) {
+            link.classList.add('active');
+        }
+    });
+
+    // Close sidebar on mobile after click
+    const sidebar = document.getElementById('sidebar');
+    if (window.innerWidth < 768) { // md breakpoint
+         sidebar.classList.add('-translate-x-full');
+    }
+
+    switch(page) {
+        case 'dashboard':
+            mainContent.innerHTML = getDashboardContent(currentUserRole);
+            if (currentUserRole === 'student') renderStudentAttendanceChart();
+            break;
+        case 'attendance':
+            mainContent.innerHTML = getStudentAttendanceContent();
+            renderStudentAttendanceChart();
+            break;
+        case 'assignments':
+            mainContent.innerHTML = getStudentAssignmentsContent();
+            break;
+        case 'quizzes':
+            mainContent.innerHTML = getStudentQuizzesContent();
+            break;
+        case 'materials':
+            mainContent.innerHTML = getStudentMaterialsContent();
+            break;
+        case 'mark-attendance':
+            mainContent.innerHTML = getFacultyAttendanceContent();
+            break;
+        // Add more cases for other pages
+        default:
+            mainContent.innerHTML = `<h1 class="text-2xl font-bold">Page Not Found</h1><p>The page '${page}' has not been implemented yet.</p>`;
+    }
+}
+
+// --- CONTENT GENERATORS ---
+
+function getDashboardContent(role) {
+    const data = MOCK_DATA[role];
+    let profileCard, quickStats, mainSection;
+
+    // Profile Card
+    profileCard = `
+        <div class="card p-6 flex flex-col md:flex-row items-center gap-6">
+            <img src="${data.profile.photo}" alt="Profile Photo" class="w-24 h-24 rounded-full border-4 border-blue-200">
+            <div>
+                <h2 class="text-2xl font-bold text-gray-800">${data.profile.name}</h2>
+                <p class="text-gray-600">${data.profile.role}</p>
+                ${role === 'student' ? `
+                <div class="text-sm text-gray-500 mt-2 grid grid-cols-2 gap-x-4 gap-y-1">
+                    <span><strong>Program:</strong> ${data.profile.program} - ${data.profile.branch}</span>
+                    <span><strong>Semester:</strong> ${data.profile.semester}${data.profile.section}</span>
+                    <span><strong>CRN:</strong> ${data.profile.crn}</span>
+                    <span><strong>Roll No:</strong> ${data.profile.rollNo}</span>
+                </div>
+                ` : ''}
+                <p class="text-xs text-gray-400 mt-2">Last Login: ${data.profile.lastLogin}</p>
+            </div>
+        </div>
+    `;
+
+    // Quick Links & Stats
+    if (role === 'student') {
+        quickStats = `
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="card p-6 flex items-center gap-4">
+                    <i class="fas fa-chart-pie text-4xl text-green-500"></i>
+                    <div>
+                        <p class="text-gray-500">Overall Attendance</p>
+                        <p class="text-2xl font-bold">${MOCK_DATA.student.attendance.overall}%</p>
+                    </div>
+                </div>
+                <div class="card p-6 flex items-center gap-4">
+                    <i class="fas fa-tasks text-4xl text-yellow-500"></i>
+                    <div>
+                        <p class="text-gray-500">Assignments Due</p>
+                        <p class="text-2xl font-bold">${MOCK_DATA.student.assignments.filter(a => a.status === 'Pending').length}</p>
+                    </div>
+                </div>
+                <div class="card p-6 flex items-center gap-4">
+                    <i class="fas fa-question-circle text-4xl text-blue-500"></i>
+                    <div>
+                        <p class="text-gray-500">Last Quiz Score</p>
+                        <p class="text-2xl font-bold">${MOCK_DATA.student.quizzes[0].score}</p>
+                    </div>
+                </div>
+            </div>
+        `;
+        mainSection = `
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
+                <div class="lg:col-span-2 card p-6">
+                    <h3 class="font-bold text-lg mb-4">Subject-wise Attendance</h3>
+                    <div class="relative h-80">
+                        <canvas id="studentAttendanceChart"></canvas>
+                    </div>
+                </div>
+                <div class="card p-6">
+                    <h3 class="font-bold text-lg mb-4">Notices & Announcements</h3>
+                    <ul class="space-y-3">
+                        ${MOCK_DATA.admin.notices.map(n => `
+                            <li class="p-3 bg-blue-50 rounded-lg">
+                                <p class="font-semibold">${n.title}</p>
+                                <p class="text-xs text-gray-500">${n.date}</p>
+                            </li>
+                        `).join('')}
+                    </ul>
+                </div>
+            </div>
+        `;
+    } else if (role === 'faculty') {
+        quickStats = `
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="card p-6">
+                    <p class="text-gray-500">Classes Today</p>
+                    <p class="text-3xl font-bold">${MOCK_DATA.faculty.schedule.length}</p>
+                </div>
+                <div class="card p-6">
+                    <p class="text-gray-500">Pending Submissions</p>
+                    <p class="text-3xl font-bold">12</p>
+                </div>
+                <div class="card p-6">
+                    <p class="text-gray-500">Courses Assigned</p>
+                    <p class="text-3xl font-bold">${MOCK_DATA.faculty.subjects.length}</p>
+                </div>
+            </div>
+        `;
+        mainSection = `
+            <div class="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="card p-6">
+                    <h3 class="font-bold text-lg mb-4">Quick Actions</h3>
+                    <p class="text-gray-600 mb-4">Easily access your most common tasks.</p>
+                    <button onclick="renderPage('mark-attendance')" class="btn-primary w-full text-left p-4 flex items-center gap-4">
+                        <i class="fas fa-user-check text-2xl"></i>
+                        <span>Mark Today's Attendance</span>
+                    </button>
+                </div>
+                <div class="card p-6">
+                    <h3 class="font-bold text-lg mb-4">Today's Schedule</h3>
+                    <ul class="space-y-3">
+                        ${MOCK_DATA.faculty.schedule.map(c => `
+                            <li class="p-3 bg-gray-50 rounded-lg flex justify-between">
+                                <div>
+                                    <p class="font-semibold">${c.subject}</p>
+                                    <p class="text-sm text-gray-500">${c.class}</p>
+                                </div>
+                                <p class="font-bold text-gray-700">${c.time}</p>
+                            </li>
+                        `).join('')}
+                    </ul>
+                </div>
+            </div>
+        `;
+    } else { // Admin
+        quickStats = `
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="card p-6">
+                    <p class="text-gray-500">Total Students</p>
+                    <p class="text-3xl font-bold">${MOCK_DATA.admin.stats.students}</p>
+                </div>
+                <div class="card p-6">
+                    <p class="text-gray-500">Total Faculty</p>
+                    <p class="text-3xl font-bold">${MOCK_DATA.admin.stats.faculty}</p>
+                </div>
+                <div class="card p-6">
+                    <p class="text-gray-500">Total Courses</p>
+                    <p class="text-3xl font-bold">${MOCK_DATA.admin.stats.courses}</p>
+                </div>
+            </div>
+        `;
+        mainSection = `<div class="mt-6 card p-6"><h3 class="font-bold text-lg">System Overview</h3><p>Admin-specific graphs and reports would go here.</p></div>`;
+    }
+
+    return `
+        <h1 class="text-3xl font-bold text-gray-800 mb-6">Dashboard</h1>
+        ${profileCard}
+        <div class="mt-6">
+            ${quickStats}
+        </div>
+        ${mainSection}
+    `;
+}
+
+function renderStudentAttendanceChart() {
+    const ctx = document.getElementById('studentAttendanceChart');
+    if (!ctx) return;
+    
+    if (attendanceChart) {
+        attendanceChart.destroy();
+    }
+    
+    const studentData = MOCK_DATA.student.attendance;
+    const overall = studentData.overall;
+    
+    attendanceChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Attended', 'Missed'],
+            datasets: [{
+                data: [overall, 100 - overall],
+                backgroundColor: ['rgba(59, 130, 246, 0.8)', 'rgba(239, 68, 68, 0.7)'],
+                borderColor: ['rgba(59, 130, 246, 1)', 'rgba(239, 68, 68, 1)'],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '70%',
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return `${context.label}: ${context.raw.toFixed(1)}%`;
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+function getStudentAttendanceContent() {
+    const { overall, subjects, dailyLog } = MOCK_DATA.student.attendance;
+    const getStatusChip = (status) => {
+        if (status === 'Present') {
+            return `<span class="bg-green-100 text-green-800 text-xs font-medium px-2.5 py-0.5 rounded-full">${status}</span>`;
+        }
+        return `<span class="bg-red-100 text-red-800 text-xs font-medium px-2.5 py-0.5 rounded-full">${status}</span>`;
+    }
+    return `
+        <h1 class="text-3xl font-bold text-gray-800 mb-6">Attendance</h1>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-1 card p-6 flex flex-col items-center justify-center">
+                <p class="text-lg text-gray-600">Overall Attendance</p>
+                <div class="relative h-48 w-48 my-4">
+                    <canvas id="studentAttendanceChart"></canvas>
+                </div>
+                <p class="text-6xl font-bold ${overall < 75 ? 'text-red-500' : 'text-green-500'}">${overall}%</p>
+                ${overall < 75 ? `<p class="text-red-500 font-semibold text-center mt-2"><i class="fas fa-exclamation-triangle"></i> Your attendance is low.</p>` : `<p class="text-green-500 font-semibold mt-2"><i class="fas fa-check-circle"></i> Good standing!</p>`}
+            </div>
+            <div class="lg:col-span-2 card p-6">
+                 <h3 class="font-bold text-lg mb-4">Subject-wise Breakdown</h3>
+                 <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead>
+                            <tr class="bg-gray-100">
+                                <th class="p-3">Subject</th>
+                                <th class="p-3">Total</th>
+                                <th class="p-3">Attended</th>
+                                <th class="p-3">Percentage</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${subjects.map(s => `
+                                <tr class="border-b">
+                                    <td class="p-3 font-medium">${s.name}</td>
+                                    <td class="p-3">${s.total}</td>
+                                    <td class="p-3">${s.present}</td>
+                                    <td class="p-3 font-bold ${s.percentage < 75 ? 'text-red-500' : 'text-green-600'}">${s.percentage.toFixed(1)}%</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="card p-6 mt-6">
+            <h3 class="font-bold text-lg mb-4">Daily Attendance Log</h3>
+            <div class="overflow-x-auto max-h-96">
+                <table class="w-full text-left">
+                    <thead class="sticky top-0 bg-gray-100">
+                        <tr>
+                            <th class="p-3">Date</th>
+                            <th class="p-3">Subject</th>
+                            <th class="p-3">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${dailyLog.map(log => `
+                            <tr class="border-b">
+                                <td class="p-3">${log.date}</td>
+                                <td class="p-3 font-medium">${log.subject}</td>
+                                <td class="p-3">${getStatusChip(log.status)}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    `;
+}
+
+function getStudentAssignmentsContent() {
+    const assignments = MOCK_DATA.student.assignments;
+    const getStatusChip = (status) => {
+        switch(status) {
+            case 'Submitted': return `<span class="bg-blue-100 text-blue-800 text-xs font-medium mr-2 px-2.5 py-0.5 rounded-full">${status}</span>`;
+            case 'Graded': return `<span class="bg-green-100 text-green-800 text-xs font-medium mr-2 px-2.5 py-0.5 rounded-full">${status}</span>`;
+            case 'Pending': return `<span class="bg-yellow-100 text-yellow-800 text-xs font-medium mr-2 px-2.5 py-0.5 rounded-full">${status}</span>`;
+            default: return ``;
+        }
+    }
+    return `
+        <h1 class="text-3xl font-bold text-gray-800 mb-6">Assignments</h1>
+        <div class="card p-6">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead>
+                        <tr class="bg-gray-100">
+                            <th class="p-3">Subject</th>
+                            <th class="p-3">Title</th>
+                            <th class="p-3">Deadline</th>
+                            <th class="p-3">Status</th>
+                            <th class="p-3">Marks</th>
+                            <th class="p-3">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${assignments.map(a => `
+                            <tr class="border-b">
+                                <td class="p-3">${a.subject}</td>
+                                <td class="p-3 font-medium">${a.title}</td>
+                                <td class="p-3">${a.deadline}</td>
+                                <td class="p-3">${getStatusChip(a.status)}</td>
+                                <td class="p-3">${a.marks || '--'}</td>
+                                <td class="p-3">
+                                    <button class="btn-primary text-sm py-1 px-3 ${a.status !== 'Pending' ? 'opacity-50 cursor-not-allowed' : ''}" ${a.status !== 'Pending' ? 'disabled' : ''}>
+                                        ${a.status === 'Pending' ? 'Submit' : 'View'}
+                                    </button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    `;
+}
+
+function getStudentQuizzesContent() {
+    const quizzes = MOCK_DATA.student.quizzes;
+    return `
+        <h1 class="text-3xl font-bold text-gray-800 mb-6">Quizzes</h1>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            ${quizzes.map(q => `
+                <div class="card p-6">
+                    <p class="text-sm text-gray-500">${q.subject}</p>
+                    <h3 class="text-lg font-bold my-2">${q.title}</h3>
+                    <div class="flex justify-between items-center mt-4">
+                        <div>
+                            <p class="text-sm text-gray-500">Score</p>
+                            <p class="text-xl font-bold csjmu-blue-text">${q.score}</p>
+                        </div>
+                        <button class="btn-primary">View Results</button>
+                    </div>
+                </div>
+            `).join('')}
+            <div class="card p-6 border-2 border-dashed border-gray-300 flex flex-col items-center justify-center text-gray-500 hover:border-blue-500 hover:text-blue-500 transition">
+                <i class="fas fa-plus-circle text-4xl mb-2"></i>
+                <h3 class="font-semibold">Attempt New Quiz</h3>
+            </div>
+        </div>
+    `;
+}
+
+function getStudentMaterialsContent() {
+    const materials = MOCK_DATA.student.materials;
+    const getIcon = (type) => {
+        switch(type) {
+            case 'PDF': return `<i class="fas fa-file-pdf text-red-500 text-2xl"></i>`;
+            case 'PPT': return `<i class="fas fa-file-powerpoint text-orange-500 text-2xl"></i>`;
+            case 'Video': return `<i class="fas fa-file-video text-blue-500 text-2xl"></i>`;
+            default: return `<i class="fas fa-file text-gray-500 text-2xl"></i>`;
+        }
+    }
+    return `
+        <h1 class="text-3xl font-bold text-gray-800 mb-6">Study Materials</h1>
+        <div class="card p-6">
+             <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead>
+                        <tr class="bg-gray-100">
+                            <th class="p-3">Type</th>
+                            <th class="p-3">Title</th>
+                            <th class="p-3">Subject</th>
+                            <th class="p-3">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${materials.map(m => `
+                            <tr class="border-b">
+                                <td class="p-3">${getIcon(m.type)}</td>
+                                <td class="p-3 font-medium">${m.title}</td>
+                                <td class="p-3">${m.subject}</td>
+                                <td class="p-3">
+                                    <a href="${m.url}" download class="btn-primary text-sm py-1 px-3"><i class="fas fa-download mr-2"></i>Download</a>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    `;
+}
+
+function getFacultyAttendanceContent() {
+    const { subjects } = MOCK_DATA.faculty;
+    const classes = Object.keys(ALL_STUDENTS);
+    const today = new Date().toISOString().split('T')[0];
+
+    return `
+        <h1 class="text-3xl font-bold text-gray-800 mb-6">Mark Attendance</h1>
+        <div class="card p-6">
+            <div class="flex flex-wrap items-end gap-4 mb-6 bg-gray-50 p-4 rounded-lg">
+                <div>
+                    <label for="att-date" class="block text-sm font-medium text-gray-700">Date</label>
+                    <input type="date" id="att-date" value="${today}" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                </div>
+                <div>
+                    <label for="att-subject" class="block text-sm font-medium text-gray-700">Subject</label>
+                    <select id="att-subject" onchange="loadStudentList()" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                        ${subjects.map(s => `<option>${s}</option>`).join('')}
+                    </select>
+                </div>
+                 <div>
+                    <label for="att-class" class="block text-sm font-medium text-gray-700">Class</label>
+                    <select id="att-class" onchange="loadStudentList()" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                        ${classes.map(c => `<option value="${c}">${c}</option>`).join('')}
+                    </select>
+                </div>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead>
+                        <tr class="bg-gray-100">
+                            <th class="p-3">Roll No.</th>
+                            <th class="p-3">Student Name</th>
+                            <th class="p-3">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="student-list-tbody">
+                        <tr><td colspan="3" class="text-center p-4 text-gray-500">Please select a class to see the student list.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div id="submit-attendance-container" class="mt-6 text-right hidden">
+                <button class="btn-primary" onclick="submitAndShowChart()">Submit Attendance</button>
+            </div>
+        </div>
+        <div id="faculty-chart-container" class="mt-6 card p-6 hidden">
+            <h3 class="font-bold text-lg mb-4">Today's Attendance Summary</h3>
+            <div class="relative h-80">
+                <canvas id="facultyAttendanceChart"></canvas>
+            </div>
+        </div>
+    `;
+}
+
+function loadStudentList() {
+    const selectedClass = document.getElementById('att-class').value;
+    const studentList = ALL_STUDENTS[selectedClass];
+    const tbody = document.getElementById('student-list-tbody');
+    const submitContainer = document.getElementById('submit-attendance-container');
+    const chartContainer = document.getElementById('faculty-chart-container');
+
+    // Hide chart and submit button when list reloads
+    chartContainer.classList.add('hidden');
+
+    if (studentList && studentList.length > 0) {
+        tbody.innerHTML = studentList.map(s => `
+            <tr class="border-b">
+                <td class="p-3">${s.id}</td>
+                <td class="p-3 font-medium">${s.name}</td>
+                <td class="p-3">
+                    <div class="flex gap-4">
+                        <label class="flex items-center gap-1.5 cursor-pointer">
+                            <input type="radio" name="status_${s.id}" value="P" class="form-radio h-5 w-5 text-green-600" checked>
+                            <span class="text-green-700 font-semibold">Present</span>
+                        </label>
+                        <label class="flex items-center gap-1.5 cursor-pointer">
+                            <input type="radio" name="status_${s.id}" value="A" class="form-radio h-5 w-5 text-red-600">
+                            <span class="text-red-700 font-semibold">Absent</span>
+                        </label>
+                    </div>
+                </td>
+            </tr>
+        `).join('');
+        submitContainer.classList.remove('hidden');
+    } else {
+        tbody.innerHTML = `<tr><td colspan="3" class="text-center p-4 text-gray-500">No students found for this class.</td></tr>`;
+        submitContainer.classList.add('hidden');
+    }
+}
+
+function submitAndShowChart() {
+    const studentRows = document.querySelectorAll('#student-list-tbody tr');
+    let presentCount = 0;
+    let absentCount = 0;
+
+    studentRows.forEach(row => {
+        const checkedRadio = row.querySelector('input[type="radio"]:checked');
+        if (checkedRadio) {
+            if (checkedRadio.value === 'P') {
+                presentCount++;
+            } else {
+                absentCount++;
+            }
+        }
+    });
+
+    const chartContainer = document.getElementById('faculty-chart-container');
+    const ctx = document.getElementById('facultyAttendanceChart').getContext('2d');
+    chartContainer.classList.remove('hidden');
+    
+    if (facultyAttendanceChart) {
+        facultyAttendanceChart.destroy();
+    }
+
+    facultyAttendanceChart = new Chart(ctx, {
+        type: 'pie',
+        data: {
+            labels: [`Present (${presentCount})`, `Absent (${absentCount})`],
+            datasets: [{
+                data: [presentCount, absentCount],
+                backgroundColor: ['rgba(59, 130, 246, 0.8)', 'rgba(239, 68, 68, 0.7)'],
+                borderColor: ['rgba(59, 130, 246, 1)', 'rgba(239, 68, 68, 1)'],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top',
+                },
+                title: {
+                    display: true,
+                    text: `Class Attendance Summary`
+                }
+            }
+        }
+    });
+
+    showModal('Attendance Submitted!', 'The attendance has been successfully recorded and the summary chart is now visible.');
+}
+
+
+// --- MODAL ---
+function showModal(title, message) {
+    const modal = document.getElementById('modal');
+    const modalBody = document.getElementById('modal-body');
+    modalBody.innerHTML = `
+        <h2 class="text-2xl font-bold mb-4">${title}</h2>
+        <p class="text-gray-600 mb-6">${message}</p>
+        <div class="text-right">
+            <button class="btn-primary" onclick="closeModal()">Close</button>
+        </div>
+    `;
+    modal.classList.remove('hidden');
+}
+
+function closeModal() {
+    document.getElementById('modal').classList.add('hidden');
+}
+
+
+// --- AUTH & INITIALIZATION ---
+
+function login(role) {
+    currentUserRole = role;
+    document.getElementById('login-page').classList.add('hidden');
+    document.getElementById('app').classList.remove('hidden');
+    document.getElementById('app').classList.add('flex'); // Use flex for layout
+    setupUIForRole(role);
+    renderPage('dashboard');
+}
+
+function logout() {
+    currentUserRole = null;
+    document.getElementById('app').classList.add('hidden');
+    document.getElementById('app').classList.remove('flex');
+    document.getElementById('login-page').classList.remove('hidden');
+}
+
+function setupUIForRole(role) {
+    const profile = MOCK_DATA[role].profile;
+    document.getElementById('profile-pic-nav').src = profile.photo;
+    document.getElementById('profile-name-nav').textContent = profile.name;
+
+    const navLinksContainer = document.getElementById('nav-links');
+    const navConfig = ROLES_CONFIG[role].nav;
+    navLinksContainer.innerHTML = navConfig.map(link => `
+        <a href="#" class="sidebar-link flex items-center space-x-3 p-3 rounded-md" data-page="${link.page}">
+            <i class="fas ${link.icon} w-6"></i>
+            <span>${link.name}</span>
+        </a>
+    `).join('');
+
+    // Add event listeners to new links
+    document.querySelectorAll('.sidebar-link').forEach(link => {
+        link.addEventListener('click', (e) => {
+            e.preventDefault();
+            const page = e.currentTarget.dataset.page;
+            renderPage(page);
+        });
+    });
+}
+
+// --- EVENT LISTENERS ---
+document.addEventListener('DOMContentLoaded', () => {
+    // Profile dropdown toggle
+    const profileButton = document.getElementById('profile-button');
+    const profileDropdown = document.getElementById('profile-dropdown');
+    profileButton.addEventListener('click', () => {
+        profileDropdown.classList.toggle('hidden');
+    });
+
+    // Close dropdown if clicking outside
+    window.addEventListener('click', (e) => {
+        if (profileButton && !profileButton.contains(e.target)) {
+            profileDropdown.classList.add('hidden');
+        }
+    });
+
+    // Mobile menu toggle
+    const mobileMenuButton = document.getElementById('mobile-menu-button');
+    const sidebar = document.getElementById('sidebar');
+    mobileMenuButton.addEventListener('click', () => {
+        sidebar.classList.toggle('-translate-x-full');
+    });
+});
+</script>
+
+</body>
+</html>
